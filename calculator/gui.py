@@ -1,6 +1,7 @@
 import tkinter as tk
 
-from .engine import CalculatorError, evaluate, format_result
+from .engine import CalculatorError
+from .session import Session
 
 BG, PANEL, TEXT, MUTED = "#0f172a", "#1e293b", "#f8fafc", "#94a3b8"
 ACCENT, OPERATOR = "#22c55e", "#334155"
@@ -20,10 +21,9 @@ class Calculator(tk.Tk):
         self.title("Kalkulator")
         self.configure(bg=BG, padx=14, pady=14)
         self.minsize(330, 520)
-        self.ans = 0
+        self.session = Session()
         self.history = tk.Label(self, bg=BG, fg=MUTED, anchor="e", justify="right", height=3, font=("Segoe UI", 11))
         self.history.grid(row=0, column=0, columnspan=4, sticky="ew")
-        self.lines: list[str] = []
         self.entry = tk.Entry(
             self, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", justify="right", font=("Segoe UI", 24)
         )
@@ -63,13 +63,11 @@ class Calculator(tk.Tk):
     def calculate(self) -> None:
         text = self.entry.get()
         try:
-            self.ans = evaluate(text, self.ans)
+            result = self.session.calculate(text)
         except CalculatorError as error:
             self.history.config(text=f"Błąd: {error}", fg="#f87171")
             return
-        result = format_result(self.ans)
-        self.lines = [*self.lines, f"{text} = {result}"][-3:]
-        self.history.config(text="\n".join(self.lines), fg=MUTED)
+        self.history.config(text="\n".join(self.session.history[-3:]), fg=MUTED)
         self.entry.delete(0, tk.END)
         self.entry.insert(0, result.replace(".", ","))
 

@@ -1,11 +1,12 @@
 import sys
 
 from .engine import CalculatorError, evaluate, format_result
+from .session import Session
 
 
 def repl() -> None:
-    print("Kalkulator. Wpisz wyrażenie, 'historia' albo 'koniec'.")
-    ans, history = 0, []
+    print("Kalkulator. Wpisz wyrażenie, 'pomoc' albo 'koniec'.")
+    session = Session()
     while True:
         try:
             line = input("> ").strip()
@@ -14,18 +15,12 @@ def repl() -> None:
             return
         if line in ("koniec", "exit", "q"):
             return
-        if line == "historia":
-            print("\n".join(history) or "Historia jest pusta")
-            continue
         if not line:
             continue
         try:
-            ans = evaluate(line, ans)
-        except CalculatorError as error:
+            print(session.run(line))
+        except (CalculatorError, OSError) as error:
             print(f"Błąd: {error}")
-            continue
-        history.append(f"{line} = {format_result(ans)}")
-        print(format_result(ans))
 
 
 def main(argv: list[str] | None = None) -> int:
